@@ -99,7 +99,7 @@ export function parse(state: EditorState, number: number): Model {
   const stack: { name: string; from: number; start: number; style: Style | null }[] = []
   if (line.text.includes('<'))
     for (const m of line.text.matchAll(/<(\/?)(font|span|mark|strong|em|b|i|code)\b([^<>]*)>/gi)) {
-      const from = line.from + m.index!,
+      const from = line.from + m.index,
         to = from + m[0].length,
         name = m[2].toLowerCase()
       if (

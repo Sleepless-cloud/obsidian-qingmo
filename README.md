@@ -8,13 +8,21 @@
 
 选中文字，点一下 **B** 就能加粗，点 **T** 旁的箭头就能挑颜色。把光标放进彩色文字里继续写，再点到其他段落，星号和颜色标签都会保持隐藏。
 
+## English
+
+Qingmo keeps inline formatting marks hidden while you edit, even when the cursor is inside styled text. Select text to open the toolbar, or use the keyboard shortcuts below. The interface is in Simplified Chinese.
+
+On desktop, extract [qingmo.zip](https://github.com/Sleepless-cloud/obsidian-qingmo/releases/latest/download/qingmo.zip) into your vault’s `.obsidian/plugins/` folder and enable **Qingmo** under **Settings → Community plugins**. Click **清墨** in the status bar to switch between clean editing and source mode.
+
+Qingmo runs offline. It saves formatting directly in Markdown files, using inline HTML for colors and some mixed styles. It is free, requires no account, and collects no telemetry.
+
 ## 安装
 
 适用于 **Obsidian 桌面版 1.10.0 及以上**。已在 macOS 的 Obsidian 1.15.1 上测试。
 
 1. 从 [最新版本](https://github.com/Sleepless-cloud/obsidian-qingmo/releases/latest) 下载 **`qingmo.zip`** 并解压。GitHub 自动生成的 `Source code` 压缩包供开发使用。
 2. 把解压出来的 `qingmo` 文件夹放进笔记库的 `.obsidian/plugins/`。在 Mac 访达中按 `⌘ Shift .` 可显示隐藏文件夹。
-3. 重新启动 Obsidian，打开「设置 → 第三方插件」，启用「清墨」。
+3. 重新启动 Obsidian，打开「设置 → 第三方插件」，启用「Qingmo」。
 
 安装后，三个运行文件应当直接放在同一层。
 
@@ -36,9 +44,9 @@
 - **行内代码**　选中变量名或命令，点击 `<>`。一段话里夹着行内代码，也可以整段选中加粗。
 - **字色和底色**　点击 **T** 旁的箭头选色，直接点 **T** 可复用上次的字色。
 - **快速去色**　光标点进彩色文字，点击橡皮擦可去掉整段字色和底色，保留粗体、斜体和行内代码。选中几个字就只清除这几个字的颜色。
-- **切换源码**　默认开启「纯净编辑」。点击底部状态栏的「清墨」，或打开「设置 → 清墨 → 编辑模式」，可随时切换到源码模式。
+- **切换源码**　默认开启「纯净编辑」。点击底部状态栏的「清墨」，或打开「设置 → Qingmo → 编辑模式」，可随时切换到源码模式。
 
-只想用键盘？在「设置 → 清墨」关闭「选中时显示浮动工具栏」。快捷键仍然可用。
+只想用键盘？在「设置 → Qingmo」关闭「选中时显示浮动工具栏」。快捷键仍然可用。
 
 ## 快捷键
 
@@ -60,7 +68,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 颜色 | 朱红 | 橙 | 金 | 绿 | 青 | 蓝 | 靛蓝 | 紫 | 玫红 | 灰 | 去色 |
 
-按 `Esc` 退出选色。若快捷键冲突，可在「设置 → 快捷键」里搜索「清墨」重新绑定。加粗和斜体默认沿用 Obsidian 的快捷键。
+按 `Esc` 退出选色。若快捷键冲突，可在「设置 → 快捷键」里搜索「Qingmo」重新绑定。加粗和斜体默认沿用 Obsidian 的快捷键。
 
 ## 笔记如何保存
 

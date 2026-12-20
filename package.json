@@ -1,6 +1,6 @@
 {
   "name": "qingmo",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "清墨 · Obsidian 行内格式编辑",
   "main": "main.js",
   "scripts": {

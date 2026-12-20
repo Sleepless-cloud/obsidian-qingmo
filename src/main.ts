@@ -1,5 +1,8 @@
 import {
   App,
+  type Editor,
+  type Hotkey,
+  type MarkdownFileInfo,
   MarkdownView,
   Notice,
   Platform,
@@ -27,6 +30,21 @@ import {
   plan,
   intersects,
 } from './inline'
+
+// These runtime hooks are optional. Fall back to native editing when unavailable.
+type EditorCommand = {
+  editorCallback?: (editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => unknown
+}
+type DesktopApp = App & {
+  hotkeyManager?: {
+    getHotkeys?(id: string): Hotkey[] | undefined
+    getDefaultHotkeys?(id: string): Hotkey[] | undefined
+  }
+  commands?: { commands?: Partial<Record<string, EditorCommand>> }
+}
+function editorView(editor?: Editor | null) {
+  return (editor as (Editor & { cm?: EditorView }) | undefined)?.cm
+}
 
 const bindings: Record<string, string> = { code: 'E', palette: 'K', color: 'L', clear: 'X', reset: 'Y' }
 const native: Record<string, string> = {
@@ -152,7 +170,7 @@ function canEdit(v: EditorView) {
 class Surface {
   deco: DecorationSet
   get atomic() {
-    return this.deco.update({ filter: (_a, _b, d) => !d.spec.class })
+    return this.deco.update({ filter: (_a, _b, d) => d === replacedTag })
   }
   pending: Style | null = null
   bar: HTMLElement | null = null
@@ -584,7 +602,7 @@ export default class Qingmo extends Plugin {
     )
   }
   shortcut(action: string, mac = Platform.isMacOS) {
-    const hm = (this.app as any).hotkeyManager
+    const hm = (this.app as DesktopApp).hotkeyManager
     const id = this.manifest.id + ':' + action
     const keys = (k: string) => hm?.getHotkeys?.(k) ?? hm?.getDefaultHotkeys?.(k)
     const binding = keys(id)?.[0] ?? (native[action] && keys(native[action])?.[0])
@@ -595,12 +613,12 @@ export default class Qingmo extends Plugin {
     return [...binding.modifiers.map((m: string) => names[m] ?? m), binding.key].join(mac ? '' : '+')
   }
   async onload() {
-    const data = await this.loadData()
+    const data = (await this.loadData()) as Record<string, unknown> | null
     if (typeof data?.toolbar === 'boolean') this.settings.toolbar = data.toolbar
     if (typeof data?.clean === 'boolean') this.settings.clean = data.clean
-    if (/^#[0-9a-f]{6}$/i.test(data?.color)) this.settings.color = data.color
-    const plugin = this
-    const surface = ViewPlugin.define((v) => new Surface(v, plugin), {
+    if (typeof data?.color === 'string' && /^#[0-9a-f]{6}$/i.test(data.color))
+      this.settings.color = data.color
+    const surface = ViewPlugin.define((v) => new Surface(v, this), {
       decorations: (x) => x.deco,
       provide: (x) => EditorView.atomicRanges.of((v) => v.plugin(x)?.atomic ?? Decoration.none),
       eventHandlers: {
@@ -626,7 +644,7 @@ export default class Qingmo extends Plugin {
     this.registerEditorExtension([
       Prec.highest(surface),
       EditorState.transactionFilter.of((tr) => {
-        const v = (tr.startState.field(editorInfoField, false)?.editor as any)?.cm
+        const v = editorView(tr.startState.field(editorInfoField, false)?.editor)
         if (!v || !this.settings.clean) return tr
         return this.views.get(v)?.edit(tr) ?? tr
       }),
@@ -738,16 +756,17 @@ export default class Qingmo extends Plugin {
       ['editor:toggle-italics', 'italic'],
       ['editor:toggle-code', 'code'],
     ] as const) {
-      const cmd = (this.app as any).commands?.commands?.[id]
+      const cmd = (this.app as DesktopApp).commands?.commands?.[id]
       const old = cmd?.editorCallback
       if (!old) continue
-      const wrapped = (editor: any, ...rest: any[]) => {
-        const ui = this.views.get(editor.cm)
+      const wrapped: typeof old = (editor, ctx) => {
+        const view = editorView(editor)
+        const ui = view && this.views.get(view)
         if (ui && this.settings.clean && canEdit(ui.v)) {
           ui.action(kind)
           return
         }
-        return old.call(cmd, editor, ...rest)
+        return old.call(cmd, editor, ctx)
       }
       cmd.editorCallback = wrapped
       this.register(() => {
@@ -779,9 +798,10 @@ export default class Qingmo extends Plugin {
         name: label,
         hotkeys: bindings[cmd] ? [{ modifiers: ['Mod', 'Shift'], key: bindings[cmd] }] : undefined,
         editorCheckCallback: (checking, ed) => {
-          const v = (ed as any).cm,
-            ui = this.views.get(v)
-          if (!this.settings.clean || !ui || !canEdit(v)) return false
+          const v = editorView(ed)
+          if (!v || !this.settings.clean || !canEdit(v)) return false
+          const ui = this.views.get(v)
+          if (!ui) return false
           if (!checking)
             cmd === 'palette'
               ? ui.palette()
