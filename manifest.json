@@ -1,0 +1,9 @@
+{
+  "id": "qingmo",
+  "name": "清墨",
+  "version": "1.1.1",
+  "minAppVersion": "1.10.0",
+  "description": "在纯净编辑与源码之间切换。通过浮动工具栏或快捷键设置粗体、斜体、行内代码和颜色，光标进入时仍隐藏格式标记。",
+  "author": "Qingmo",
+  "isDesktopOnly": true
+}

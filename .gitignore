@@ -1,0 +1,11 @@
+node_modules/
+.test-profile
+*.zip
+.DS_Store
+main.js
+data.json
+.obsidian/
+.env
+.env.*
+*.log
+dist/
