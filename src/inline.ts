@@ -70,11 +70,7 @@ export function parse(state: EditorState, number: number): Model {
     },
   })
   for (const { from, to, name } of tokens) {
-    if (
-      name.includes('formatting-header') &&
-      to < line.to &&
-      /^#{1,6}\s+$/.test(state.sliceDoc(from, to))
-    )
+    if (name.includes('formatting-header') && /^#{1,6}\s+$/.test(state.sliceDoc(from, to)))
       extra.push({ from, to })
     for (const kind of ['strong', 'em', 'strikethrough', 'highlight', 'code']) {
       if (!name.split('_').includes('formatting-' + kind)) continue

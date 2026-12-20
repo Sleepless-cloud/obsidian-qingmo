@@ -18,6 +18,7 @@ import {
 import { EditorState, Prec, Transaction, findClusterBreak, Range, Annotation } from '@codemirror/state'
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate } from '@codemirror/view'
 import { syntaxTree } from '@codemirror/language'
+import { backspaceAtHeading, setHeading } from './headings'
 import {
   Action,
   Style,
@@ -421,7 +422,9 @@ class Surface {
     }
   }
   key(e: KeyboardEvent) {
-    if (!canEdit(this.v) || e.isComposing || e.altKey) return false
+    if (!canEdit(this.v) || e.isComposing || this.v.composing || e.altKey) return false
+    if (e.key === 'Backspace' && !e.metaKey && !e.ctrlKey && !e.shiftKey)
+      return backspaceAtHeading(this.v)
     const s = this.v.state,
       r = s.selection.main
     if (
@@ -784,6 +787,21 @@ export default class Qingmo extends Plugin {
       name: '切换纯净编辑和源码模式',
       callback: () => void this.switchMode(),
     })
+    for (let level = 0; level <= 6; level++) {
+      this.addCommand({
+        id: 'heading-' + level,
+        name: level ? '设为 ' + level + ' 级标题' : '恢复正文',
+        hotkeys: [{ modifiers: ['Mod', 'Alt'], key: String(level) }],
+        editorCheckCallback: (checking, ed) => {
+          const v = editorView(ed)
+          if (!this.settings.clean || !v || !canEdit(v) || v.composing) return false
+          // A table cell can have its own editor inside the same Markdown view.
+          if (editorView(v.state.field(editorInfoField, false)?.editor) !== v) return false
+          if (!checking) setHeading(v, level)
+          return true
+        },
+      })
+    }
     for (const [cmd, label] of Object.entries({
       bold: '加粗',
       italic: '斜体',
@@ -898,6 +916,12 @@ class Preferences extends PluginSettingTab {
       )
     new Setting(el).setName('快捷操作').setHeading()
     const hot = (id: string) => this.plugin.shortcut(id)
+    el.createEl('p', {
+      text: '标题 1–6 级　' + Array.from({ length: 6 }, (_, i) => hot('heading-' + (i + 1))).join('　'),
+    })
+    el.createEl('p', {
+      text: '恢复正文 ' + hot('heading-0') + '。在标题开头按退格键，可删除上方的一行空白。',
+    })
     el.createEl('p', {
       text: '加粗 ' + hot('bold') + '　斜体 ' + hot('italic') + '　行内代码 ' + hot('code'),
     })

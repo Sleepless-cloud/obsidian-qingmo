@@ -40,6 +40,8 @@ Qingmo runs offline. It saves formatting directly in Markdown files, using inlin
 
 ## 写一段试试
 
+- **设置标题**　在空行或现有段落内按标题快捷键，也可以一次选中多行。数字 1–6 对应一至六级标题，0 恢复正文。多行选区中的空行保持原样。
+- **上移标题**　在标题第一个字前按退格键，每次删除上方一行空白。标题紧邻上一段或位于文档开头时，保留标题和段落。空标题上方没有空行时，退格回到正文。
 - **加粗和斜体**　选中文字，点击 **B** 或 *I*。再次点击即可取消。分别加粗「你」和「好」，清墨会自动合并为 `**你好**`。
 - **行内代码**　选中变量名或命令，点击 `<>`。一段话里夹着行内代码，也可以整段选中加粗。
 - **字色和底色**　点击 **T** 旁的箭头选色，直接点 **T** 可复用上次的字色。
@@ -54,6 +56,8 @@ Qingmo runs offline. It saves formatting directly in Markdown files, using inlin
 
 | 操作 | macOS | Windows / Linux |
 | --- | --- | --- |
+| 一至六级标题 | `⌘⌥1` 至 `⌘⌥6` | `Ctrl+Alt+1` 至 `Ctrl+Alt+6` |
+| 恢复正文 | `⌘⌥0` | `Ctrl+Alt+0` |
 | 加粗 | `⌘B` | `Ctrl+B` |
 | 斜体 | `⌘I` | `Ctrl+I` |
 | 行内代码 | `⌘⇧E` | `Ctrl+Shift+E` |
