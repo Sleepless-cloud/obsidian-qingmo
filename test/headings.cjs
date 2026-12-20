@@ -15,6 +15,40 @@ module.exports = async ({ pg, set, key, raw, visible, select, say }) => {
   assert.equal(await raw(), '前段\n' + title)
   await key('Meta+z')
   assert.equal(await raw(), sample)
+  await set(sample, sample.length)
+  const first = await pg.locator('.cm-content .HyperMD-header-1').boundingBox()
+  await pg.mouse.click(first.x + 1, first.y + first.height / 2)
+  await key('Enter')
+  assert.equal(await raw(), '前段\n\n\n' + title)
+  assert.equal(await caret(), 7)
+  assert.equal(await pg.locator('.cm-content .HyperMD-header-1').count(), 1)
+  await key('Meta+z')
+  assert.equal(await raw(), sample)
+  for (const [i, body] of [
+    '标题',
+    '**标题**',
+    '<font color="red">标题</font>',
+    '`标题`',
+    '标题 `example.py`',
+    '*标题*',
+  ].entries()) {
+    const doc = '#'.repeat(i + 1) + ' ' + body + '\n正文'
+    await set(doc, i === 0 ? 0 : doc.indexOf('标题'))
+    await key('Enter')
+    await key('Enter')
+    assert.equal(await raw(), '\n\n' + doc)
+    assert.equal(await caret(), doc.indexOf('标题') + 2)
+    await key('Backspace')
+    await key('Backspace')
+    assert.equal(await raw(), doc)
+  }
+  await set('## 标题', 5)
+  await key('Enter')
+  assert.equal(await raw(), '## 标题\n')
+  await set('## 标题', 4)
+  await key('Enter')
+  assert.equal(await raw(), '## 标\n题')
+  say('标题首字前回车、撤销、连续下移与退格还原、标题中间和末尾换行')
   for (const text of ['**标题**', '<font color="red">标题</font>', '`标题`', '标题']) {
     const s = '前段\n \t\n\n### ' + text
     await set(s, s.indexOf('标题'))

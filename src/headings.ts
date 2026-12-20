@@ -5,7 +5,7 @@ import { markers, parse } from './inline'
 
 // Obsidian may put the caret on either side of a hidden heading marker.
 // Include opening inline marks so a bold or colored first word behaves identically.
-export function backspaceAtHeading(view: EditorView): boolean {
+export function handleHeadingStart(view: EditorView, key: 'Backspace' | 'Enter'): boolean {
   const s = view.state,
     r = s.selection.main
   if (!r.empty) return false
@@ -21,6 +21,18 @@ export function backspaceAtHeading(view: EditorView): boolean {
     start = tag.to
   }
   if (r.head > start) return false
+  if (key === 'Enter') {
+    // Insert before the entire Markdown heading, keeping the caret with the title.
+    // Leave an empty heading to the editor's regular end-of-line behavior.
+    if (prefix.to === line.to) return false
+    view.dispatch({
+      changes: { from: line.from, insert: '\n' },
+      selection: { anchor: start + 1 },
+      userEvent: 'input.qingmo.heading',
+      scrollIntoView: true,
+    })
+    return true
+  }
   const above = line.number > 1 ? s.doc.line(line.number - 1) : null
   if (above && /^[ \t]*$/.test(above.text)) {
     view.dispatch({

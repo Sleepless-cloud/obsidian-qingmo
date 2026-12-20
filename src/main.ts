@@ -18,7 +18,7 @@ import {
 import { EditorState, Prec, Transaction, findClusterBreak, Range, Annotation } from '@codemirror/state'
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate } from '@codemirror/view'
 import { syntaxTree } from '@codemirror/language'
-import { backspaceAtHeading, setHeading } from './headings'
+import { handleHeadingStart, setHeading } from './headings'
 import {
   Action,
   Style,
@@ -423,8 +423,8 @@ class Surface {
   }
   key(e: KeyboardEvent) {
     if (!canEdit(this.v) || e.isComposing || this.v.composing || e.altKey) return false
-    if (e.key === 'Backspace' && !e.metaKey && !e.ctrlKey && !e.shiftKey)
-      return backspaceAtHeading(this.v)
+    if ((e.key === 'Backspace' || e.key === 'Enter') && !e.metaKey && !e.ctrlKey && !e.shiftKey)
+      return handleHeadingStart(this.v, e.key)
     const s = this.v.state,
       r = s.selection.main
     if (
